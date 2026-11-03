@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FinAppDiego V1.3 — 2026-10-20 — Tema claro con acentos azul oscuro (solo colores; V1.2 agregó la tab Liquidez) -->
+<!-- FinAppDiego V1.4 — 2026-11-03 — Categorías Auto (Combustible, Mantenimiento, Parqueadero y peajes, Lavado, SOAT e impuestos, Seguro); categoría ahora es desplegable -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#eef1f7">
-<title>FinAppDiego V1.3</title>
+<title>FinAppDiego V1.4</title>
 <style>
   :root {
     --bg: #eef1f7;
@@ -178,7 +178,7 @@
 <div class="header">
   <h1>FinAppDiego <span class="sync-dot" id="sync-dot"></span></h1>
   <p id="sync-status">Listo para registrar</p>
-  <p style="font-size:10px;color:var(--muted);margin-top:4px;opacity:0.6">V1.3</p>
+  <p style="font-size:10px;color:var(--muted);margin-top:4px;opacity:0.6">V1.4</p>
 </div>
 
 <nav class="nav">
@@ -225,7 +225,7 @@
 
     <div class="field" id="cat-field">
       <label>Categoría</label>
-      <div class="chips" id="cat-chips"></div>
+      <select id="r-cat" onchange="selCat(this.value)"></select>
     </div>
 
     <div class="field">
@@ -375,9 +375,9 @@ const API = 'https://script.google.com/macros/s/AKfycbySPiksGkAp6KEyEhk-cHTZQALu
 const KEY = 'diegui2026';
 
 const CATS = {
-  Gasto: ['Alimentación','Transporte','Vida social','Salud','Imagen Personal','Mascotas','Suscripciones','Misceláneos','Hogar','Préstamos otorgados','Ajuste de Liquidez'],
+  Gasto: ['Alimentación','Transporte','Vida social','Salud','Imagen Personal','Mascotas','Suscripciones','Misceláneos','Hogar','Préstamos otorgados','Ajuste de Liquidez','Auto - Combustible','Auto - Mantenimiento','Auto - Parqueadero y peajes','Auto - Lavado'],
   Ingreso: ['Salario CookUnity','Salario Brighton','Cobro préstamo','Ajuste de Liquidez'],
-  Pago: ['Crédito W 22106','Crédito W 19619','Máster','Sobrinos','Arriendo','Servicios dpto','Medicamentos MF','Medicamentos Piel','Deuda TC Davivienda','Deuda TC Bogotá','Deuda TC W','Addi','Crédito Cesmag','Salud y Pensión','Cobros Banco','Deuda Papá','Deuda Mamá'],
+  Pago: ['Crédito W 22106','Crédito W 19619','Máster','Sobrinos','Arriendo','Servicios dpto','Medicamentos MF','Medicamentos Piel','Deuda TC Davivienda','Deuda TC Bogotá','Deuda TC W','Addi','Crédito Cesmag','Salud y Pensión','Cobros Banco','Deuda Papá','Deuda Mamá','Auto - SOAT e impuestos','Auto - Seguro'],
   Transferencia: ['Retiro Efectivo','Avance','Ahorro']
 };
 
@@ -512,18 +512,14 @@ function selTipo(tipo, el) {
 
 function renderCats() {
   const cats = CATS[tipoSel] || [];
-  const el = document.getElementById('cat-chips');
-  el.innerHTML = cats.map(c =>
-    `<div class="chip${catSel===c?' '+CHIP_CLS[tipoSel]:''}" onclick="selCat(this,'${c.replace(/'/g,"\\'")}','${tipoSel}')">${c}</div>`
-  ).join('');
+  const el = document.getElementById('r-cat');
+  el.innerHTML = '<option value="">Selecciona una categoría</option>' +
+    cats.map(c => `<option value="${c}">${c}</option>`).join('');
+  el.value = catSel;
 }
 
-function selCat(el, cat, tipo) {
+function selCat(cat) {
   catSel = cat;
-  document.querySelectorAll('#cat-chips .chip').forEach(c => {
-    c.className = 'chip';
-    if(c === el) c.classList.add(CHIP_CLS[tipo]);
-  });
 }
 
 function toast(msg, type='ok') {
