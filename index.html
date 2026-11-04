@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- FinAppDiego V1.4 — 2026-11-03 — Categorías Auto (Combustible, Mantenimiento, Parqueadero y peajes, Lavado, SOAT e impuestos, Seguro); categoría ahora es desplegable -->
+<!-- FinAppDiego V1.5 — 2026-11-04 — Reinicio a cero de los datos locales de la app (una vez); el Sheet se conserva. V1.4: categorías Auto + categoría desplegable -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#eef1f7">
-<title>FinAppDiego V1.4</title>
+<title>FinAppDiego V1.5</title>
 <style>
   :root {
     --bg: #eef1f7;
@@ -178,7 +178,7 @@
 <div class="header">
   <h1>FinAppDiego <span class="sync-dot" id="sync-dot"></span></h1>
   <p id="sync-status">Listo para registrar</p>
-  <p style="font-size:10px;color:var(--muted);margin-top:4px;opacity:0.6">V1.4</p>
+  <p style="font-size:10px;color:var(--muted);margin-top:4px;opacity:0.6">V1.5</p>
 </div>
 
 <nav class="nav">
@@ -388,6 +388,18 @@ const DIRECCION_POR_TIPO = { Gasto: 'Salida', Ingreso: 'Entrada', Pago: 'Salida'
 
 const TIPO_CLS = { Gasto:'act-gasto', Ingreso:'act-ingreso', Pago:'act-pago', Transferencia:'act-transfer' };
 const CHIP_CLS = { Gasto:'sel-gasto', Ingreso:'sel-ingreso', Pago:'sel-pago', Transferencia:'sel-transfer' };
+
+// Reinicio a cero (una sola vez por dispositivo). El Sheet NO se toca:
+// solo se borran los datos guardados localmente en este celular.
+// Para volver a reiniciar en el futuro, cambia el texto de RESET_ID.
+const RESET_ID = 'reset-2026-11-04';
+try {
+  if(localStorage.getItem('fin_reset') !== RESET_ID) {
+    localStorage.removeItem('fin_mov');
+    localStorage.removeItem('fin_liq');
+    localStorage.setItem('fin_reset', RESET_ID);
+  }
+} catch(e) {}
 
 let movimientos = JSON.parse(localStorage.getItem('fin_mov') || '[]');
 let tipoSel = 'Gasto';
